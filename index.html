@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>居仁女籃賽事影音精選 - 清新質感版</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Google Fonts: 使用更現代、易讀的字體 -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- 引入 Font Awesome 用於圖標 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background-color: #f8fafc; /* 非常柔和的灰藍白色背景 */
+            color: #334155;
+        }
+
+        /* 圖片特效：輕柔的懸停放大 */
+        .img-zoom {
+            transition: transform 0.5s ease;
+        }
+        .group:hover .img-zoom {
+            transform: scale(1.05);
+        }
+
+        /* 播放按鈕：磨砂玻璃質感 */
+        .play-btn {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(4px);
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+        .group:hover .play-btn {
+            background: #3b82f6; /* 清新的藍色 */
+            color: white;
+            transform: scale(1.1);
+        }
+
+        /* 分類按鈕選中狀態 */
+        .filter-btn-active {
+            background-color: #3b82f6 !important;
+            color: #fff !important;
+            border-color: #3b82f6 !important;
+            box-shadow: 0 4px 14px 0 rgba(59, 130, 246, 0.39);
+        }
+
+        /* 隱藏捲軸，但保留滑動功能 */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- 頁首區塊 (使用您提供的背景圖) -->
+    <header class="relative w-full h-64 md:h-80 lg:h-[400px] flex items-end pb-12 overflow-hidden shadow-md">
+        <!-- 背景圖片 -->
+        <div class="absolute inset-0">
+            <img src="https://docs.google.com/drawings/d/e/2PACX-1vQnSf3u1nm9MB13OCRETUdhKwfgRFPaBDNSYup2E6TWpeM8tyAAqEc1vO4Y8ePbO7L1CrOTvQiSmChT/pub?w=960&h=720" 
+                 class="w-full h-full object-cover object-center" 
+                 alt="居仁女籃首圖">
+            <!-- 漸層遮罩：讓下方文字能清楚顯示，同時柔和圖片邊緣 -->
+            <div class="absolute inset-0 bg-gradient-to-t from-slate-900/80 via-slate-900/30 to-transparent"></div>
+        </div>
+        
+        <!-- 標題文字 -->
+        <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+            <div class="flex items-center gap-3 mb-2">
+                <span class="bg-blue-600 text-white text-xs font-bold px-2 py-1 rounded-md tracking-wider uppercase">Juren Women's Basketball</span>
+            </div>
+            <h1 class="text-3xl md:text-5xl font-bold text-white tracking-tight text-shadow-sm">
+                居仁女籃賽事紀錄
+            </h1>
+            <p class="text-slate-200 mt-2 font-medium">記錄每一場揮灑汗水的精彩時刻</p>
+        </div>
+    </header>
+
+    <!-- 分類選單區塊 (Sticky 貼齊頂部) -->
+    <div class="bg-white/90 backdrop-blur-md border-b border-slate-200 sticky top-0 z-40 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center py-4 overflow-x-auto no-scrollbar gap-3" id="filter-container">
+                <!-- 分類按鈕將由 JS 動態生成 -->
+            </div>
+        </div>
+    </div>
+
+    <!-- 主要內容區塊 -->
+    <main class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 w-full relative">
+        
+        <!-- 動態標題與統計 -->
+        <div class="flex justify-between items-center mb-8 pb-3 border-b border-slate-200">
+            <h2 id="current-category-title" class="text-2xl font-bold text-slate-800 flex items-center gap-2">
+                全部賽事
+            </h2>
+            <span id="video-count" class="text-sm font-medium text-slate-500 bg-slate-100 px-3 py-1 rounded-full">
+                共 0 部影片
+            </span>
+        </div>
+
+        <!-- 影片卡片網格 -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6" id="video-grid">
+            <!-- 卡片內容將由 JavaScript 動態生成 -->
+        </div>
+        
+        <!-- 無影片時的提示 -->
+        <div id="empty-state" class="hidden flex-col items-center justify-center py-20 text-slate-400">
+            <div class="w-24 h-24 bg-slate-100 rounded-full flex items-center justify-center mb-4">
+                <i class="fa-solid fa-folder-open text-4xl text-slate-300"></i>
+            </div>
+            <p class="text-lg font-medium text-slate-500">這個分類目前還沒有影片喔</p>
+        </div>
+    </main>
+
+    <!-- 頁尾區塊 -->
+    <footer class="bg-slate-900 text-slate-400 py-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center flex flex-col items-center">
+            <div class="w-12 h-12 bg-slate-800 rounded-full flex items-center justify-center mb-4">
+                <i class="fa-solid fa-basketball text-slate-500"></i>
+            </div>
+            <p class="text-slate-300 font-bold text-lg mb-1">居仁國中 女子籃球隊</p>
+            <p class="text-sm">&copy; 2026 Juren Girls' Basketball. 版面設計為示範用途。</p>
+        </div>
+    </footer>
+
+    <script>
+        // 影片資料 (包含您提供的主題與連結)
+        const videoData = [
+            // --- 🏆 JHBL國中聯賽 ---
+            { id: 21, title: "JHBL複賽 中市居仁 vs 高市鳳甲", category: "JHBL國中聯賽", type: "完整賽事", youtubeId: "D8GadH_jLOw", url: "https://www.youtube.com/watch?v=D8GadH_jLOw" },
+            { id: 22, title: "JHBL乙聯南區複賽 中市居仁 vs 澎湖馬公", category: "JHBL國中聯賽", type: "完整賽事", youtubeId: "_jvSml7dNmQ", url: "https://www.youtube.com/watch?v=_jvSml7dNmQ" },
+            { id: 23, title: "JHBL乙聯南區複賽 南市中山 VS 中市居仁", category: "JHBL國中聯賽", type: "完整賽事", youtubeId: "8QpPYl-VxJM", url: "https://www.youtube.com/watch?v=8QpPYl-VxJM" },
+            { id: 17, title: "114女子國中乙組聯賽 中山 vs 居仁", category: "JHBL國中聯賽", type: "聯賽直播", youtubeId: "jPgnJC6-5x8", url: "https://www.youtube.com/live/jPgnJC6-5x8" },
+            { id: 27, title: "114教育部乙級聯賽縣市預賽 忠明高中 vs 居仁國中", category: "JHBL國中聯賽", type: "聯賽直播", youtubeId: "bsZkbFWIUuQ", url: "https://www.youtube.com/live/bsZkbFWIUuQ" },
+            { id: 26, title: "114學年度國中籃球乙級聯賽臺中市預賽 忠明 vs 居仁", category: "JHBL國中聯賽", type: "雲端紀錄", isGoogleDrive: true, url: "https://drive.google.com/file/d/1V6xNN5WYTWV0PKM9zIEb6jNe-HIUW-Rp/view" },
+            { id: 28, title: "114學年度國中籃球乙級聯賽臺中市預賽 居仁 vs 神岡", category: "JHBL國中聯賽", type: "雲端紀錄", isGoogleDrive: true, url: "https://drive.google.com/file/d/19CJbQIA1Dysh9CwiAt9gIzlMANoC94MY/view" },
+            { id: 29, title: "114學年度國中籃球乙級聯賽臺中市預賽 育英 vs 居仁", category: "JHBL國中聯賽", type: "雲端紀錄", isGoogleDrive: true, url: "https://drive.google.com/file/d/1ZvW3i4bwna8KT-_4MXF_Stb3f02pHbhc/view" },
+            { id: 30, title: "114學年度國中籃球乙級聯賽臺中市預賽 居仁 vs 福科", category: "JHBL國中聯賽", type: "雲端紀錄", isGoogleDrive: true, url: "https://drive.google.com/file/d/1Oz4YliqBcqqynh11csCNYRmumf-OsCpP/view" },
+            { id: 31, title: "114學年度國中籃球乙級聯賽（臺中市）縣市預賽 成功 vs 居仁", category: "JHBL國中聯賽", type: "雲端紀錄", isGoogleDrive: true, url: "https://drive.google.com/file/d/1PA_OFX9vCB6_Q6n-6n9RE55YiNZrwoEh/view" },
+
+            // --- 🥇 臺中市長盃 ---
+            { id: 5, title: "115臺中市長盃籃球錦標賽 漢口 vs 居仁", category: "臺中市長盃", type: "精華特輯", youtubeId: "ispAy1EyEko", url: "https://www.youtube.com/watch?v=ispAy1EyEko" },
+            { id: 6, title: "115年臺中市長盃籃球聯賽 漢口國中 VS 居仁女籃", category: "臺中市長盃", type: "完整賽事", youtubeId: "jvToOFVJsoE", url: "https://www.youtube.com/live/jvToOFVJsoE" },
+            { id: 7, title: "115臺中市長盃籃球錦標賽 忠明 vs 居仁", category: "臺中市長盃", type: "精華特輯", youtubeId: "I0oZVANfvSY", url: "https://www.youtube.com/watch?v=I0oZVANfvSY" },
+            { id: 8, title: "115年臺中市長盃籃球聯賽 忠明高中 VS 居仁女籃", category: "臺中市長盃", type: "完整賽事", youtubeId: "saJRR9_Pevg", url: "https://www.youtube.com/live/saJRR9_Pevg" },
+            { id: 9, title: "115年臺中市長盃籃球聯賽 忠明高中 VS 育英國中", category: "臺中市長盃", type: "完整賽事", youtubeId: "5_3uPqxvcEc", url: "https://www.youtube.com/live/5_3uPqxvcEc" },
+            { id: 10, title: "115臺中市長盃籃球錦標賽 成功 vs 居仁", category: "臺中市長盃", type: "精華特輯", youtubeId: "utCAWO7NXlo", url: "https://www.youtube.com/watch?v=utCAWO7NXlo" },
+            { id: 11, title: "115臺中市長盃籃球錦標賽 居仁 vs 衛道", category: "臺中市長盃", type: "精華特輯", youtubeId: "z9j7bP3Z45A", url: "https://www.youtube.com/watch?v=z9j7bP3Z45A" },
+            { id: 12, title: "115年臺中市長盃籃球聯賽 居仁 VS 衛道 (第四節)", category: "臺中市長盃", type: "單節戰況", youtubeId: "rLl4g0gSegQ", url: "https://www.youtube.com/watch?v=rLl4g0gSegQ" },
+            { id: 13, title: "115年臺中市長盃籃球聯賽 居仁 VS 衛道 (一至三節)", category: "臺中市長盃", type: "部分賽事", youtubeId: "GBxgmD8Qnp0", url: "https://www.youtube.com/watch?v=GBxgmD8Qnp0" },
+            { id: 14, title: "115年臺中市長盃籃球聯賽 居仁 VS 衛道 (熱身)", category: "臺中市長盃", type: "賽前熱身", youtubeId: "MVRA93SLB-M", url: "https://www.youtube.com/watch?v=MVRA93SLB-M" },
+
+            // --- 🥈 西區區長盃 ---
+            { id: 1, title: "115西區區長盃 衛道 vs 居仁", category: "西區區長盃", type: "完整賽事", youtubeId: "sXsbcsnrR48", url: "https://youtu.be/sXsbcsnrR48" },
+            { id: 2, title: "115西區區長盃 居仁 vs 福科", category: "西區區長盃", type: "完整賽事", youtubeId: "BrnYvIW3sGg", url: "https://www.youtube.com/watch?v=BrnYvIW3sGg" },
+            { id: 3, title: "115西區區長盃 居仁 vs 育英", category: "西區區長盃", type: "完整賽事", youtubeId: "GXFdLpqSRco", url: "https://www.youtube.com/watch?v=GXFdLpqSRco" },
+            { id: 4, title: "115年西區區長盃 育英 vs 居仁", category: "西區區長盃", type: "完整賽事", youtubeId: "igVC-nymTcA", url: "https://www.youtube.com/watch?v=igVC-nymTcA" },
+
+            // --- 🤝 友誼賽與交流戰 ---
+            { id: 15, title: "居仁女籃 VS 居仁女籃 (內戰)", category: "友誼賽與交流戰", type: "內部對抗", youtubeId: "26YAc1eYyus", url: "https://www.youtube.com/live/26YAc1eYyus" },
+            { id: 16, title: "家商友誼賽", category: "友誼賽與交流戰", type: "交流戰", youtubeId: "IHz8PnaJej4", url: "https://www.youtube.com/watch?v=IHz8PnaJej4" },
+            { id: 18, title: "20260308 育英友誼賽", category: "友誼賽與交流戰", type: "交流戰", youtubeId: "MbhWXcRr5JE", url: "https://www.youtube.com/watch?v=MbhWXcRr5JE" },
+            { id: 20, title: "2025籃球師生賽", category: "友誼賽與交流戰", type: "歡樂師生戰", youtubeId: "g0yYwpfW_b8", url: "https://www.youtube.com/watch?v=g0yYwpfW_b8" },
+            { id: 24, title: "南區友誼賽 居仁 vs 鳳甲", category: "友誼賽與交流戰", type: "雲端紀錄", isGoogleDrive: true, url: "https://drive.google.com/file/d/10aDL0YKLxgnv6k-e3PAHYsg898M9QPi1/view" },
+            { id: 25, title: "南區友誼賽 水上 vs 居仁", category: "友誼賽與交流戰", type: "雲端紀錄", isGoogleDrive: true, url: "https://drive.google.com/file/d/16uL69hYvzdj_IWS3p2OE_29QnsmfU3Ko/view" },
+
+            // --- 📱 社群精選短影音 ---
+            { id: 19, title: "粉絲團精采短影音 (Reel)", category: "社群精選短影音", type: "熱血 Reel", isFacebook: true, url: "https://www.facebook.com/reel/981227981159182/?mibextid=wwXIfr" }
+        ];
+
+        // 分類選單順序
+        const categories = ["全部賽事", "JHBL國中聯賽", "臺中市長盃", "西區區長盃", "友誼賽與交流戰", "社群精選短影音"];
+        let currentCategory = "全部賽事";
+
+        // 渲染分類按鈕 (圓角質感風格)
+        function renderFilters() {
+            const container = document.getElementById('filter-container');
+            container.innerHTML = '';
+
+            categories.forEach(category => {
+                const btn = document.createElement('button');
+                const isActive = category === currentCategory;
+                
+                // 設定清新樣式的按鈕
+                btn.className = `whitespace-nowrap px-5 py-2 text-sm font-medium rounded-full border transition-all duration-200 ${
+                    isActive 
+                    ? 'filter-btn-active border-blue-600' 
+                    : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50 hover:text-blue-600 shadow-sm'
+                }`;
+                btn.textContent = category;
+                
+                // 點擊事件
+                btn.onclick = () => {
+                    currentCategory = category;
+                    document.getElementById('current-category-title').textContent = category;
+                    renderFilters(); 
+                    renderVideos();  
+                };
+                
+                container.appendChild(btn);
+            });
+        }
+
+        // 決定小標籤的柔和配色
+        function getTypeTagStyle(type) {
+            if(type.includes('精華') || type.includes('特輯')) return 'bg-amber-100 text-amber-700';
+            if(type.includes('直播') || type.includes('完整')) return 'bg-rose-100 text-rose-700';
+            if(type.includes('雲端')) return 'bg-emerald-100 text-emerald-700';
+            if(type.includes('Reel')) return 'bg-blue-100 text-blue-700';
+            return 'bg-slate-100 text-slate-600'; 
+        }
+
+        // 渲染影片卡片
+        function renderVideos() {
+            const grid = document.getElementById('video-grid');
+            const emptyState = document.getElementById('empty-state');
+            const countSpan = document.getElementById('video-count');
+            
+            grid.innerHTML = '';
+            
+            // 過濾資料
+            const filteredData = currentCategory === "全部賽事" 
+                ? videoData 
+                : videoData.filter(v => v.category === currentCategory);
+
+            // 更新數量標籤
+            countSpan.textContent = `共 ${filteredData.length} 部影片`;
+            
+            if (filteredData.length === 0) {
+                grid.classList.add('hidden');
+                emptyState.classList.remove('hidden');
+                emptyState.classList.add('flex');
+                return;
+            } else {
+                grid.classList.remove('hidden');
+                emptyState.classList.add('hidden');
+                emptyState.classList.remove('flex');
+            }
+
+            // 生成乾淨、現代的卡片
+            filteredData.forEach(video => {
+                const card = document.createElement('a');
+                card.href = video.url;
+                card.target = "_blank";
+                card.rel = "noopener noreferrer";
+                // 現代卡片樣式：白底、圓角、細邊框、輕柔陰影
+                card.className = "flex flex-col bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 border border-slate-100 group outline-none focus:ring-2 focus:ring-blue-500";
+
+                let mediaContent = '';
+
+                // Facebook 視覺
+                if (video.isFacebook) {
+                    mediaContent = `
+                        <div class="relative w-full aspect-video bg-gradient-to-br from-blue-500 to-blue-700 overflow-hidden flex items-center justify-center">
+                            <i class="fa-brands fa-facebook fa-4x text-white opacity-20 absolute img-zoom"></i>
+                            
+                            <div class="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition flex items-center justify-center z-10">
+                                <div class="play-btn w-14 h-14 rounded-full flex items-center justify-center text-slate-700">
+                                    <i class="fa-solid fa-play ml-1 text-xl"></i>
+                                </div>
+                            </div>
+                            <div class="absolute top-3 right-3 bg-black/40 backdrop-blur-sm text-white text-[10px] font-bold px-2 py-1 rounded-md">
+                                FB Reel
+                            </div>
+                        </div>
+                    `;
+                } else if (video.isGoogleDrive) {
+                // Google Drive 視覺
+                    mediaContent = `
+                        <div class="relative w-full aspect-video bg-gradient-to-br from-emerald-400 to-teal-500 overflow-hidden flex items-center justify-center">
+                            <i class="fa-brands fa-google-drive fa-4x text-white opacity-20 absolute img-zoom"></i>
+                            
+                            <div class="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition flex items-center justify-center z-10">
+                                <div class="play-btn w-14 h-14 rounded-full flex items-center justify-center text-slate-700">
+                                    <i class="fa-solid fa-play ml-1 text-xl"></i>
+                                </div>
+                            </div>
+                            <div class="absolute top-3 right-3 bg-black/40 backdrop-blur-sm text-white text-[10px] font-bold px-2 py-1 rounded-md">
+                                Google Drive
+                            </div>
+                        </div>
+                    `;
+                } else {
+                // YouTube 視覺
+                    const thumbnailUrl = `https://img.youtube.com/vi/${video.youtubeId}/mqdefault.jpg`; 
+                    mediaContent = `
+                        <div class="relative w-full aspect-video bg-slate-100 overflow-hidden">
+                            <img src="${thumbnailUrl}" alt="影片預覽" class="img-zoom w-full h-full object-cover opacity-95 group-hover:opacity-100" loading="lazy">
+                            
+                            <div class="absolute inset-0 bg-black/10 group-hover:bg-black/20 transition flex items-center justify-center">
+                                <div class="play-btn w-14 h-14 rounded-full flex items-center justify-center text-slate-700">
+                                    <i class="fa-solid fa-play ml-1 text-xl"></i>
+                                </div>
+                            </div>
+                            
+                            <div class="absolute top-3 right-3 bg-black/60 backdrop-blur-sm text-white text-[10px] font-bold px-2 py-1 rounded-md">
+                                YouTube
+                            </div>
+                        </div>
+                    `;
+                }
+
+                const tagStyle = getTypeTagStyle(video.type);
+
+                // 組合卡片資訊
+                card.innerHTML = `
+                    ${mediaContent}
+                    <div class="p-5 flex-grow flex flex-col bg-white">
+                        <div class="flex items-center gap-2 mb-3">
+                            <span class="text-xs font-bold px-2 py-0.5 rounded text-slate-500 bg-slate-100">
+                                ${video.category}
+                            </span>
+                            <span class="text-xs font-bold px-2 py-0.5 rounded ${tagStyle}">
+                                ${video.type}
+                            </span>
+                        </div>
+                        
+                        <h3 class="text-base font-bold text-slate-800 leading-snug mt-1 mb-3 group-hover:text-blue-600 transition-colors line-clamp-2">
+                            ${video.title}
+                        </h3>
+                        
+                        <div class="mt-auto pt-4 flex items-center text-sm font-medium text-slate-400">
+                            <span class="group-hover:text-blue-600 transition-colors flex items-center">
+                                點擊觀看 <i class="fa-solid fa-arrow-right ml-1.5 text-xs"></i>
+                            </span>
+                        </div>
+                    </div>
+                `;
+
+                grid.appendChild(card);
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderFilters();
+            renderVideos();
+        });
+    </script>
+</body>
+</html>
